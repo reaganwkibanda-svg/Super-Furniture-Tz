@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUPER FURNITURE TZ — Luxury Living & Showroom</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif luxe: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              300: '#FDE68A',
+              400: '#FBBF24',
+              500: '#EAB308',
+              600: '#CA8A04',
+            },
+            royal: {
+              400: '#60A5FA',
+              500: '#2563EB',
+              600: '#1D4ED8',
+              900: '#0B1938',
+              950: '#050C1D',
+            },
+            cyanx: {
+              400: '#22D3EE',
+              500: '#06B6D4',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-elastic: cubic-bezier(0.22, 1.38, 0.36, 1);
+      --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg: #F6F8FC;
+      --panel: rgba(255, 255, 255, 0.78);
+      --ink: #071126;
+      --line: rgba(37, 99, 235, 0.24);
+    }
+    html.dark {
+      --bg: #050C1D;
+      --panel: rgba(10, 22, 52, 0.72);
+      --ink: #F8FAFC;
+      --line: rgba(251, 191, 36, 0.34);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: clip; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.45s var(--ease-lux), color 0.45s var(--ease-lux);
+    }
+    img, svg { display: block; max-width: 100%; }
+
+    /* Auto-changing + scroll-parallax living room backdrop */
+    #sf-bg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .sf-bg-layer {
+      position: absolute;
+      inset: -8%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: translate3d(0, var(--sf-y, 0px), 0) scale(1.08);
+      transition: opacity 1.9s var(--ease-lux), transform 0.25s linear;
+      filter: saturate(1.18) contrast(1.05);
+    }
+    .sf-bg-layer.active { opacity: 0.42; }
+    html.dark .sf-bg-layer.active { opacity: 0.46; }
+
+    #sf-bg-veil {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(251,191,36,0.16), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(34,211,238,0.16), transparent 48%),
+        linear-gradient(180deg, rgba(246,248,252,0.56) 0%, rgba(246,248,252,0.28) 52%, rgba(246,248,252,0.62) 100%);
+    }
+    html.dark #sf-bg-veil {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(251,191,36,0.18), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(37,99,235,0.28), transparent 50%),
+        linear-gradient(180deg, rgba(5,12,29,0.62) 0%, rgba(9,20,48,0.32) 52%, rgba(5,12,29,0.68) 100%);
+    }
+
+    .sf-panel {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--line);
+    }
+
+    /* Gold shimmer text */
+    .gold-shine {
+      background: linear-gradient(110deg, #B45309 0%, #FDE68A 32%, #FBBF24 52%, #22D3EE 78%, #FDE68A 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldSweep 5s linear infinite;
+    }
+    @keyframes goldSweep { to { background-position: 220% center; } }
+
+    /* Top scroll progress */
+    #sf-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px; width: 0%;
+      z-index: 9800;
+      background: linear-gradient(90deg, #2563EB, #FBBF24, #22D3EE);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.9);
+    }
+
+    /* Glowing Neon Sign above Sofa Preloader (NO bar) */
+    #sf-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #112A63 0%, #040916 74%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      transition: opacity 0.75s ease, transform 0.95s var(--ease-lux), visibility 0.75s ease;
+    }
+    #sf-preloader.hide {
+      opacity: 0;
+      transform: scale(1.07);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .neon-sofa-sign {
+      animation: sofaFloat 3.4s ease-in-out infinite;
+    }
+    @keyframes sofaFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .neon-arc {
+      stroke-dasharray: 1100;
+      stroke-dashoffset: 1100;
+      animation: drawNeon 1.35s var(--ease-lux) 0.1s forwards, pulseGoldNeon 2.2s ease-in-out 1.2s infinite;
+    }
+    @keyframes drawNeon { to { stroke-dashoffset: 0; } }
+    @keyframes pulseGoldNeon {
+      0%, 100% { filter: drop-shadow(0 0 8px #FBBF24) drop-shadow(0 0 24px #2563EB); }
+      50% { filter: drop-shadow(0 0 16px #22D3EE) drop-shadow(0 0 38px #FDE68A); }
+    }
+    .neon-title-a { opacity: 0; animation: flickSign 0.55s ease 0.45s forwards; }
+    .neon-title-b { opacity: 0; animation: flickSign 0.55s ease 0.95s forwards; }
+    .neon-sofa-body { opacity: 0; animation: sofaRise 0.85s var(--ease-elastic) 1.2s forwards; }
+    @keyframes flickSign {
+      0% { opacity: 0; }
+      30% { opacity: 1; filter: brightness(2.3); }
+      50% { opacity: 0.35; }
+      75% { opacity: 1; filter: brightness(1.7); }
+      100% { opacity: 1; filter: brightness(1.15); }
+    }
+    @keyframes sofaRise {
+      from { opacity: 0; transform: translateY(22px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Animated Logo */
+    .sf-ring { animation: sfSpin 11s linear infinite; transform-origin: center; }
+    .sf-ring-rev { animation: sfSpinRev 7s linear infinite; transform-origin: center; }
+    @keyframes sfSpin { to { transform: rotate(360deg); } }
+    @keyframes sfSpinRev { to { transform: rotate(-360deg); } }
+
+    /* Curtain/Split Page Transition */
+    #sf-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9400;
+      pointer-events: none;
+      background: linear-gradient(135deg, #0B1938 0%, #2563EB 45%, #FBBF24 100%);
+      clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+      transition: clip-path 0.48s var(--ease-lux);
+    }
+    #sf-curtain.open { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+
+    .sf-view { display: none; }
+    .sf-view.active {
+      display: block;
+      animation: viewPop 0.68s var(--ease-elastic) forwards;
+    }
+    @keyframes viewPop {
+      from { opacity: 0; transform: translateY(28px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Un-squished kinetic buttons + unique social shapes */
+    .sf-btn {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.2;
+      transition: transform 0.3s var(--ease-elastic), box-shadow 0.3s ease, border-color 0.25s ease;
+    }
+    .sf-btn.flex-1 { flex: 1 1 0%; min-width: 0; }
+    aside .sf-btn.w-full { display: flex; width: 100%; }
+    .sf-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 32px -10px rgba(251, 191, 36, 0.42); }
+    .sf-btn:active { transform: scale(0.96); }
+
+    /* Distinct architectural/ticket social shapes */
+    .soc-wa { border-radius: 18px 6px 18px 6px; background: linear-gradient(135deg, #16A34A, #065F46); color: #fff; border: 1px solid rgba(253,230,138,0.45); }
+    .soc-tt { border-radius: 6px 18px 6px 18px; background: linear-gradient(135deg, #09132B, #1D4ED8); color: #fff; border: 1px solid #22D3EE; }
+    .soc-ig { border-radius: 22px 22px 6px 22px; background: linear-gradient(135deg, #F59E0B, #DB2777, #2563EB); color: #fff; }
+    .soc-x  { border-radius: 6px 22px 22px 22px; background: linear-gradient(135deg, #0F172A, #CA8A04); color: #fff; border: 1px solid #FDE68A; }
+
+    /* Cards & scroll reveals */
+    .sf-reveal { opacity: 0; transform: translateY(34px) scale(0.98); transition: all 0.8s var(--ease-elastic); }
+    .sf-reveal.show { opacity: 1; transform: translateY(0) scale(1); }
+
+    .sf-card {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      transition: transform 0.35s var(--ease-elastic), border-color 0.25s ease, box-shadow 0.35s ease;
+    }
+    .sf-card:hover { transform: translateY(-6px); border-color: #FBBF24; box-shadow: 0 24px 48px -14px rgba(37, 99, 235, 0.38); }
+    .sf-card img { transition: transform 0.75s var(--ease-lux); }
+    .sf-card:hover img { transform: scale(1.06); }
+
+    /* Kinetic scroll cue */
+    .scroll-arrow-pulse { animation: arrowDrop 1.7s ease-in-out infinite; }
+    @keyframes arrowDrop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    .sf-marquee { display: flex; width: max-content; animation: sfRun 30s linear infinite; }
+    .sf-marquee:hover { animation-play-state: paused; }
+    @keyframes sfRun { to { transform: translateX(-50%); } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold-400 selection:text-royal-950">
+
+  <div id="sf-progress"></div>
+
+  <!-- AUTO-TRANSITIONING + SCROLL-PARALLAX BACKGROUND -->
+  <div id="sf-bg-wrap" aria-hidden="true">
+    <div class="sf-bg-layer active" style="background-image:url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="sf-bg-layer" style="background-image:url('https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="sf-bg-layer" style="background-image:url('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="sf-bg-layer" style="background-image:url('https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=1500&q=85')"></div>
+  </div>
+  <div id="sf-bg-veil" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       GLOWING NEON SIGN ABOVE SOFA PRELOADER (NO LOADING BAR)
+       ===================================================================== -->
+  <div id="sf-preloader" aria-label="Loading Super Furniture Tz">
+    <div class="neon-sofa-sign max-w-xl w-full text-center">
+      <svg class="w-full h-64 sm:h-72 mx-auto" viewBox="0 0 680 300" fill="none">
+        <!-- Neon Arch Sign -->
+        <path class="neon-arc" d="M70 158 C70 52, 610 52, 610 158" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+        <rect x="145" y="42" width="390" height="82" rx="22" stroke="#22D3EE" stroke-width="2.5" opacity="0.85"/>
+        <text x="340" y="79" text-anchor="middle" fill="#FDE68A" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="30" letter-spacing="6" class="neon-title-a">SUPER FURNITURE TZ</text>
+        <text x="340" y="109" text-anchor="middle" fill="#67E8F9" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="13" letter-spacing="6" class="neon-title-b">DAR ES SALAAM • SHOWROOM</text>
+        <!-- Stylized Sofa Below Neon Sign -->
+        <g class="neon-sofa-body">
+          <rect x="140" y="182" width="400" height="58" rx="18" fill="#1D4ED8" stroke="#FBBF24" stroke-width="3"/>
+          <rect x="108" y="164" width="54" height="86" rx="16" fill="#0F2557" stroke="#22D3EE" stroke-width="2.5"/>
+          <rect x="518" y="164" width="54" height="86" rx="16" fill="#0F2557" stroke="#22D3EE" stroke-width="2.5"/>
+          <rect x="176" y="150" width="328" height="44" rx="14" fill="#2563EB" stroke="#FDE68A" stroke-width="2"/>
+          <line x1="286" y1="150" x2="286" y2="240" stroke="#FBBF24" stroke-width="2" opacity="0.7"/>
+          <line x1="394" y1="150" x2="394" y2="240" stroke="#FBBF24" stroke-width="2" opacity="0.7"/>
+          <rect x="136" y="242" width="18" height="18" rx="4" fill="#FBBF24"/>
+          <rect x="526" y="242" width="18" height="18" rx="4" fill="#FBBF24"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div id="sf-curtain"></div>
+
+  <!-- =====================================================================
+       FLOATING TOP DOCK (ROYAL BLUE + SHINY GOLD + CYAN)
+       ===================================================================== -->
+  <header class="fixed top-4 inset-x-0 z-50 px-3 sm:px-6">
+    <nav class="max-w-7xl mx-auto sf-panel rounded-2xl px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 shadow-2xl">
+      <button type="button" onclick="goSf('home')" class="sf-btn text-left">
+        <div id="sf-logo" class="relative w-11 h-11 flex items-center justify-center shrink-0">
+          <svg class="sf-ring absolute inset-0 w-full h-full" viewBox="0 0 52 52" fill="none">
+            <circle cx="26" cy="26" r="23" stroke="#FBBF24" stroke-width="2" stroke-dasharray="9 6"/>
+          </svg>
+          <svg class="sf-ring-rev absolute inset-1.5 w-8 h-8" viewBox="0 0 40 40" fill="none">
+            <polygon points="20,3 37,20 20,37 3,20" stroke="#22D3EE" stroke-width="1.8"/>
+          </svg>
+          <span class="font-display font-bold text-xs text-gold-400">SF</span>
+        </div>
+        <div class="leading-tight">
+          <span class="font-display font-bold text-sm sm:text-base tracking-wide uppercase block">SUPER <span class="gold-shine">FURNITURE</span></span>
+          <span class="text-[9px] font-bold uppercase tracking-[0.26em] text-cyanx-400 block">Tanzania</span>
+        </div>
+      </button>
+
+      <div class="hidden lg:flex items-center gap-5 text-xs font-bold uppercase tracking-widest">
+        <button type="button" onclick="goSf('home')" data-sf="nav_home" class="hover:text-gold-400">Home</button>
+        <button type="button" onclick="goSf('gallery')" data-sf="nav_gal" class="hover:text-gold-400">Gallery</button>
+        <button type="button" onclick="goSf('testimonials')" data-sf="nav_test" class="hover:text-gold-400">Testimonials</button>
+        <button type="button" onclick="goSf('about')" data-sf="nav_about" class="hover:text-gold-400">About</button>
+        <button type="button" onclick="goSf('contact')" data-sf="nav_contact" class="hover:text-gold-400">Contacts</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="sf-lang" type="button" class="sf-btn px-3 py-1.5 rounded-xl bg-royal-600 text-gold-300 border border-gold-400/50 text-xs font-extrabold">EN</button>
+        <button id="sf-theme" type="button" aria-label="Theme" class="sf-btn p-2 rounded-xl sf-panel text-gold-400">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="sf-bag-btn" type="button" class="sf-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-400 text-royal-950 text-xs font-extrabold">
+          <span>🛋</span><span id="sf-bag-count">0</span>
+        </button>
+        <button id="sf-menu-open" type="button" aria-label="Menu" class="sf-btn p-2 rounded-xl bg-royal-600 text-white border border-cyanx-400/60">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       RIGHT-SLIDE HAMBURGER DRAWER
+       ===================================================================== -->
+  <div id="sf-menu-ov" class="fixed inset-0 z-[90] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="sf-menu-drawer" class="fixed top-0 right-0 bottom-0 z-[95] w-80 max-w-[88vw] bg-slate-50 dark:bg-royal-950 border-l-2 border-gold-400 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-gold-400/25 flex items-center justify-between">
+      <div>
+        <p class="font-display font-bold text-lg uppercase">SUPER <span class="text-gold-400">FURNITURE TZ</span></p>
+        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-cyanx-400">Navigation</p>
+      </div>
+      <button id="sf-menu-close" type="button" class="sf-btn w-9 h-9 rounded-xl bg-gold-500 text-royal-950 font-extrabold">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-2.5">
+      <button type="button" onclick="goSf('home');closeSfMenu()" class="sf-btn w-full justify-between px-4 py-3 rounded-2xl bg-royal-600 text-white font-display font-bold"><span data-sf="nav_home">Home</span><span>⌂</span></button>
+      <button type="button" onclick="goSf('gallery');closeSfMenu()" class="sf-btn w-full justify-between px-4 py-3 rounded-2xl sf-panel font-display font-bold"><span data-sf="nav_gal">Gallery</span><span>→</span></button>
+      <button type="button" onclick="goSf('testimonials');closeSfMenu()" class="sf-btn w-full justify-between px-4 py-3 rounded-2xl sf-panel font-display font-bold"><span data-sf="nav_test">Testimonials</span><span>→</span></button>
+      <button type="button" onclick="goSf('about');closeSfMenu()" class="sf-btn w-full justify-between px-4 py-3 rounded-2xl sf-panel font-display font-bold"><span data-sf="nav_about">About</span><span>→</span></button>
+      <button type="button" onclick="goSf('contact');closeSfMenu()" class="sf-btn w-full justify-between px-4 py-3 rounded-2xl sf-panel font-display font-bold"><span data-sf="nav_contact">Contacts</span><span>→</span></button>
+
+      <div class="pt-4 grid grid-cols-2 gap-2">
+        <button type="button" onclick="toggleSfLang()" class="sf-btn py-2.5 rounded-xl bg-royal-600/15 border border-gold-400 text-xs font-extrabold" data-sf="sw_lang">EN / Kiswahili</button>
+        <button type="button" onclick="toggleSfTheme()" class="sf-btn py-2.5 rounded-xl sf-panel text-xs font-extrabold" data-sf="sw_theme">Dark / Light</button>
+      </div>
+    </div>
+    <div class="p-4 border-t border-gold-400/25 grid grid-cols-2 gap-2">
+      <button type="button" onclick="waSf(SL[lang].wa_hi)" class="sf-btn soc-wa py-2.5 text-xs font-extrabold">WhatsApp</button>
+      <a id="sd-tt" href="#contact" target="_blank" class="sf-btn soc-tt py-2.5 text-xs font-extrabold">TikTok</a>
+      <a id="sd-ig" href="#contact" target="_blank" class="sf-btn soc-ig py-2.5 text-xs font-extrabold">Instagram</a>
+      <a id="sd-x" href="#contact" target="_blank" class="sf-btn soc-x py-2.5 text-xs font-extrabold">X</a>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       VIEWS
+       ===================================================================== -->
+  <main class="min-h-screen w-full overflow-x-clip">
+
+    <!-- ================= HOME (LONG SCROLL + BENTO SHOWROOM) ================= -->
+    <div id="view-home" class="sf-view active">
+      <section class="pt-28 pb-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="sf-panel rounded-[2.6rem] p-6 sm:p-12 grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <span class="inline-block px-4 py-1 rounded-full bg-royal-600 text-gold-300 border border-gold-400/50 text-xs font-extrabold uppercase tracking-widest" data-sf="hero_badge">✦ Royal Blue • Shiny Gold • Cyan</span>
+              <h1 class="font-display font-bold text-5xl sm:text-7xl leading-[0.94] uppercase">
+                SUPER <span class="gold-shine">FURNITURE</span> TZ
+              </h1>
+              <p class="text-base sm:text-lg opacity-90 max-w-2xl" data-sf="hero_sub">Handcrafted sofas, dining sets, executive beds, and luxury cabinets built for modern homes, villas, and offices across Tanzania.</p>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <a href="#sf-catalog" class="sf-btn px-7 py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-amber-300 text-royal-950 font-extrabold text-sm" data-sf="hero_cta">Explore Catalog ↓</a>
+                <button type="button" onclick="goSf('gallery')" class="sf-btn px-6 py-3.5 rounded-2xl bg-royal-600 text-white border border-cyanx-400/50 font-extrabold text-sm" data-sf="hero_gal">Full Gallery →</button>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="button" onclick="waSf(SL[lang].wa_hi)" class="sf-btn soc-wa px-5 py-2 text-xs font-extrabold">WhatsApp</button>
+                <a id="sh-tt" href="#contact" target="_blank" class="sf-btn soc-tt px-5 py-2 text-xs font-extrabold">TikTok</a>
+                <a id="sh-ig" href="#contact" target="_blank" class="sf-btn soc-ig px-5 py-2 text-xs font-extrabold">Instagram</a>
+                <a id="sh-x" href="#contact" target="_blank" class="sf-btn soc-x px-5 py-2 text-xs font-extrabold">X</a>
+              </div>
+              <a href="#sf-catalog" class="inline-flex items-center gap-3 pt-3 text-xs font-bold uppercase tracking-[0.26em] text-gold-400">
+                <span class="w-10 h-10 rounded-2xl border-2 border-cyanx-400 flex items-center justify-center scroll-arrow-pulse">↓</span>
+                <span data-sf="scroll_cue">Scroll Through The Showroom</span>
+              </a>
+            </div>
+
+            <!-- Asymmetric Bento Photo Stack -->
+            <div class="lg:col-span-5 grid grid-cols-2 gap-4 w-full min-w-0">
+              <div class="sf-card col-span-2 h-56 rounded-3xl border-2 border-gold-400/70 cursor-pointer" onclick="goSf('gallery')">
+                <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=85" alt="Luxury Sofa Set" class="w-full h-full object-cover"/>
+              </div>
+              <div class="sf-card h-40 rounded-3xl border-2 border-royal-400/70 cursor-pointer" onclick="goSf('gallery')">
+                <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=700&q=85" alt="Dining Room" class="w-full h-full object-cover"/>
+              </div>
+              <div class="sf-card h-40 rounded-3xl border-2 border-cyanx-400/70 cursor-pointer" onclick="goSf('gallery')">
+                <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=85" alt="Bedroom Suite" class="w-full h-full object-cover"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARQUEE -->
+      <div class="bg-gradient-to-r from-royal-900 via-royal-600 to-gold-500 text-white py-2.5 overflow-hidden font-display font-bold text-xs tracking-[0.25em] uppercase">
+        <div class="sf-marquee flex gap-10">
+          <span>✦ L-Shape Sofas</span><span>✦ Marble Dining Sets</span><span>✦ King Beds</span><span>✦ TV Consoles</span><span>✦ Office Desks</span><span>✦ Delivery Across TZ</span>
+          <span>✦ L-Shape Sofas</span><span>✦ Marble Dining Sets</span><span>✦ King Beds</span><span>✦ TV Consoles</span><span>✦ Office Desks</span><span>✦ Delivery Across TZ</span>
+        </div>
+      </div>
+
+      <!-- LONG SCROLL CATALOG -->
+      <section id="sf-catalog" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 sf-reveal">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-cyanx-400" data-sf="cat_ey">Showroom Collection</p>
+              <h2 class="font-display font-bold text-4xl sm:text-5xl uppercase mt-1" data-sf="cat_t">Furniture Catalog</h2>
+            </div>
+            <div id="sf-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+          <div id="sf-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- LONG SCROLL HIGHLIGHTS & QUICK JUMP -->
+      <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6 sf-reveal">
+          <div class="sf-panel p-7 rounded-3xl space-y-2">
+            <p class="font-display text-3xl font-bold text-gold-400">Dar • Arusha • Mwanza</p>
+            <p class="text-sm opacity-90">Carefully wrapped delivery and professional in-room assembly.</p>
+          </div>
+          <div class="sf-panel p-7 rounded-3xl space-y-2">
+            <p class="font-display text-3xl font-bold text-cyanx-400">Kiln-Dried Timber</p>
+            <p class="text-sm opacity-90">Reinforced frames, high-density foam, and stain-resistant fabrics.</p>
+          </div>
+          <div class="sf-panel p-7 rounded-3xl space-y-2">
+            <p class="font-display text-3xl font-bold text-royal-400">Custom Sizes</p>
+            <p class="text-sm opacity-90">Tailored upholstery colors and dimensions for apartments or villas.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED GALLERY ================= -->
+    <div id="view-gallery" class="sf-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 sf-panel p-4 rounded-2xl">
+            <button type="button" onclick="goSf('home')" class="sf-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-300 text-royal-950 text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goSf('testimonials')" class="sf-btn px-4 py-2 rounded-xl sf-panel text-xs font-bold">Testimonials →</button>
+              <button type="button" onclick="goSf('about')" class="sf-btn px-4 py-2 rounded-xl sf-panel text-xs font-bold">About →</button>
+              <button type="button" onclick="goSf('contact')" class="sf-btn px-4 py-2 rounded-xl bg-royal-600 text-white text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <h2 class="font-display font-bold text-4xl sm:text-6xl uppercase" data-sf="nav_gal">Showroom Gallery</h2>
+          <div id="sf-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED TESTIMONIALS ================= -->
+    <div id="view-testimonials" class="sf-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 sf-panel p-4 rounded-2xl">
+            <button type="button" onclick="goSf('home')" class="sf-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-300 text-royal-950 text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goSf('gallery')" class="sf-btn px-4 py-2 rounded-xl sf-panel text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goSf('about')" class="sf-btn px-4 py-2 rounded-xl sf-panel text-xs font-bold">About →</button>
+              <button type="button" onclick="goSf('contact')" class="sf-btn px-4 py-2 rounded-xl bg-royal-600 text-white text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <h2 class="font-display font-bold text-4xl sm:text-6xl uppercase" data-sf="nav_test">Client Testimonials</h2>
+          <div id="sf-test-grid" class="grid md:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED ABOUT ================= -->
+    <div id="view-about" class="sf-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 sf-panel p-4 rounded-2xl">
+            <button type="button" onclick="goSf('home')" class="sf-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-300 text-royal-950 text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goSf('gallery')" class="sf-btn px-4 py-2 rounded-xl sf-panel text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goSf('contact')" class="sf-btn px-4 py-2 rounded-xl bg-royal-600 text-white text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <div class="sf-panel rounded-[2.6rem] p-8 sm:p-12 space-y-6">
+            <h2 class="font-display font-bold text-4xl sm:text-6xl uppercase">About <span class="gold-shine">Super Furniture Tz</span></h2>
+            <p class="text-base opacity-90 leading-relaxed" data-sf="about_p">Super Furniture Tz delivers bold, enduring living room sets, dining tables, bedroom suites, and executive office pieces across Tanzania with transparent pricing and dependable installation.</p>
+            <div class="grid sm:grid-cols-3 gap-4 pt-2">
+              <div class="p-6 rounded-2xl bg-royal-600/20 border border-gold-400/50"><p class="font-display text-3xl font-bold text-gold-400">10+ Yrs</p><p class="text-xs font-bold mt-1">Craftsmanship</p></div>
+              <div class="p-6 rounded-2xl bg-cyanx-500/15 border border-cyanx-400/50"><p class="font-display text-3xl font-bold text-cyanx-400">24 Regions</p><p class="text-xs font-bold mt-1">Nationwide Dispatch</p></div>
+              <div class="p-6 rounded-2xl sf-panel"><p class="font-display text-3xl font-bold text-royal-400">100%</p><p class="text-xs font-bold mt-1">Quality Checked</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED CONTACTS ================= -->
+    <div id="view-contact" class="sf-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 sf-panel p-4 rounded-2xl">
+            <button type="button" onclick="goSf('home')" class="sf-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-300 text-royal-950 text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goSf('gallery')" class="sf-btn px-4 py-2 rounded-xl sf-panel text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goSf('about')" class="sf-btn px-4 py-2 rounded-xl sf-panel text-xs font-bold">About →</button>
+            </div>
+          </div>
+          <div class="sf-panel rounded-[2.6rem] p-8 sm:p-12 text-center space-y-6">
+            <h2 class="font-display font-bold text-4xl sm:text-5xl uppercase" data-sf="nav_contact">Contact Super Furniture Tz</h2>
+            <p class="opacity-85 max-w-xl mx-auto">Request a custom quote, showroom visit, or delivery schedule via WhatsApp, TikTok, Instagram, or X.</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button type="button" onclick="waSf(SL[lang].wa_hi)" class="sf-btn soc-wa px-7 py-4 font-extrabold text-sm">WhatsApp</button>
+              <a id="sc-tt" href="#contact" target="_blank" class="sf-btn soc-tt px-7 py-4 font-extrabold text-sm">TikTok</a>
+              <a id="sc-ig" href="#contact" target="_blank" class="sf-btn soc-ig px-7 py-4 font-extrabold text-sm">Instagram</a>
+              <a id="sc-x" href="#contact" target="_blank" class="sf-btn soc-x px-7 py-4 font-extrabold text-sm">X</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-royal-950 text-slate-100 border-t-2 border-gold-400 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <p class="font-display font-bold text-2xl uppercase">SUPER <span class="text-gold-400">FURNITURE TZ</span></p>
+        <p class="text-xs text-cyanx-400 mt-1">Sofas • Dining • Bedrooms • Office</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="waSf(SL[lang].wa_hi)" class="sf-btn soc-wa px-4 py-2 text-xs font-extrabold">WhatsApp</button>
+        <a id="sf-tt" href="#contact" target="_blank" class="sf-btn soc-tt px-4 py-2 text-xs font-extrabold">TikTok</a>
+        <a id="sf-ig" href="#contact" target="_blank" class="sf-btn soc-ig px-4 py-2 text-xs font-extrabold">Instagram</a>
+        <a id="sf-x" href="#contact" target="_blank" class="sf-btn soc-x px-4 py-2 text-xs font-extrabold">X</a>
+      </div>
+      <p class="text-xs opacity-75">© <span id="sf-year"></span> Super Furniture Tz</p>
+    </div>
+  </footer>
+
+  <!-- QUOTE / ORDER BAG DRAWER -->
+  <div id="sf-bag-ov" class="fixed inset-0 z-[110] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="sf-bag-drawer" class="fixed top-0 right-0 bottom-0 z-[120] w-full max-w-md bg-slate-50 dark:bg-royal-950 border-l-2 border-gold-400 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-gold-400/25 flex items-center justify-between">
+      <h3 class="font-display font-bold text-xl uppercase" data-sf="bag_title">Furniture Quote Bag</h3>
+      <button id="sf-bag-close" type="button" class="sf-btn w-9 h-9 rounded-xl bg-gold-500 text-royal-950 font-extrabold">✕</button>
+    </div>
+    <div id="sf-bag-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <div class="p-5 border-t border-gold-400/25 space-y-3">
+      <div class="flex justify-between font-display font-bold text-lg">
+        <span data-sf="total">Total</span><span id="sf-bag-total" class="text-gold-400">TSh 0</span>
+      </div>
+      <button id="sf-bag-wa" type="button" class="sf-btn soc-wa w-full py-3.5 font-extrabold text-sm" data-sf="order_wa">Order on WhatsApp</button>
+    </div>
+  </aside>
+
+  <div id="sf-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[160] px-5 py-3 rounded-2xl bg-royal-600 text-gold-300 border border-gold-400 font-extrabold text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4"></div>
+
+  <script>
+    const SF_CONFIG = {
+      name: "Super Furniture Tz",
+      logoUrl: "",
+      whatsapp: "255700000000",
+      currency: "TSh",
+      socials: {
+        tiktok: "https://tiktok.com/@superfurnituretz",
+        instagram: "https://instagram.com/superfurnituretz",
+        x: "https://x.com/superfurnituretz"
+      }
+    };
+
+    const SF_FALLBACKS = [
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=80"
+    ];
+    const SF_SVG_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="#0B1938"/><rect x="140" y="290" width="520" height="110" rx="28" fill="#2563EB" stroke="#FBBF24" stroke-width="6"/><text x="400" y="210" text-anchor="middle" fill="#FDE68A" font-family="sans-serif" font-size="36" font-weight="700">SUPER FURNITURE TZ</text></svg>');
+
+    document.addEventListener("error", (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG") return;
+      const step = Number(img.dataset.sfFb || 0);
+      if (step < SF_FALLBACKS.length) {
+        img.dataset.sfFb = String(step + 1);
+        img.src = SF_FALLBACKS[step];
+      } else if (img.src !== SF_SVG_FALLBACK) {
+        img.src = SF_SVG_FALLBACK;
+      }
+    }, true);
+
+    const ITEMS = [
+      { id: 1, cat: "Sofas", price: 1450000, name: { en: "Royal Velvet L-Sofa", sw: "Sofa ya L ya Velvet" }, img: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85" },
+      { id: 2, cat: "Dining", price: 1850000, name: { en: "6-Seater Marble Dining Set", sw: "Meza ya Chakula ya Viti 6" }, img: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85" },
+      { id: 3, cat: "Beds", price: 1200000, name: { en: "Tufted King Bed Frame", sw: "Kitanda Kikubwa cha Kifahari" }, img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85" },
+      { id: 4, cat: "Office", price: 780000, name: { en: "Executive Desk & Chair", sw: "Meza na Kiti cha Ofisi" }, img: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=85" },
+      { id: 5, cat: "Sofas", price: 1620000, name: { en: "Cloud Lounge Sectional", sw: "Sofa Kubwa ya Sebuleni" }, img: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=900&q=85" },
+      { id: 6, cat: "Dining", price: 960000, name: { en: "Walnut Bar & Counter Set", sw: "Seti ya Kaunta ya Mbao" }, img: "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=900&q=85" },
+      { id: 7, cat: "Beds", price: 690000, name: { en: "Gold-Trimmed Dresser Suite", sw: "Kabati la Nguo na Kioo" }, img: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=85" },
+      { id: 8, cat: "Office", price: 540000, name: { en: "Media Console Credenza", sw: "Kabati la TV la Kisasa" }, img: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=85" }
+    ];
+
+    const SF_GALLERY = [
+      { title: "Living Room Gold Suite", img: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=950&q=85" },
+      { title: "Modern Dining Hall", img: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=950&q=85" },
+      { title: "Master Suite Sanctuary", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=950&q=85" },
+      { title: "Executive Workspace", img: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=950&q=85" },
+      { title: "Lounge Corner Setup", img: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=950&q=85" },
+      { title: "Sculpted Accent Room", img: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=950&q=85" }
+    ];
+
+    const SF_REVIEWS = [
+      { name: "Baraka M. — Mikocheni", quote: "Our L-sofa arrived wrapped cleanly and looks even richer in person.", img: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80" },
+      { name: "Asha K. — Arusha", quote: "Solid dining set and fast dispatch across regions with zero damage.", img: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=700&q=80" },
+      { name: "Kelvin T. — Masaki", quote: "Office desks and cabinets transformed our studio in one afternoon.", img: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=700&q=80" }
+    ];
+
+    const SL = {
+      en: {
+        nav_home: "Home", nav_gal: "Gallery", nav_test: "Testimonials", nav_about: "About", nav_contact: "Contacts",
+        sw_lang: "EN / Kiswahili", sw_theme: "Dark / Light",
+        hero_badge: "✦ Royal Blue • Shiny Gold • Cyan",
+        hero_sub: "Handcrafted sofas, dining sets, executive beds, and luxury cabinets built for modern homes, villas, and offices across Tanzania.",
+        hero_cta: "Explore Catalog ↓", hero_gal: "Full Gallery →", scroll_cue: "Scroll Through The Showroom",
+        cat_ey: "Showroom Collection", cat_t: "Furniture Catalog",
+        about_p: "Super Furniture Tz delivers bold, enduring living room sets, dining tables, bedroom suites, and executive office pieces across Tanzania with transparent pricing and dependable installation.",
+        bag_title: "Furniture Quote Bag", total: "Total", order_wa: "Order on WhatsApp", empty: "No furniture items in your bag yet.", add: "+ Add to Bag",
+        wa_hi: "Habari Super Furniture Tz! I would like furniture details and pricing."
+      },
+      sw: {
+        nav_home: "Nyumbani", nav_gal: "Picha", nav_test: "Maoni", nav_about: "Kuhusu Sisi", nav_contact: "Mawasiliano",
+        sw_lang: "Badili Kiingereza", sw_theme: "Giza / Mwanga",
+        hero_badge: "✦ Bluu • Dhahabu • Cyan",
+        hero_sub: "Sofa bora, meza za chakula, vitanda vya kifahari na makabati ya ofisi kwa nyumba na ofisi Tanzania nzima.",
+        hero_cta: "Tazama Bidhaa ↓", hero_gal: "Picha Zote →", scroll_cue: "Shuka Kuona Bidhaa",
+        cat_ey: "Mkusanyiko Wetu", cat_t: "Orodha ya Samani",
+        about_p: "Super Furniture Tz inakuletea samani imara na za kisasa Tanzania nzima pamoja na usafirishaji wa kuaminika.",
+        bag_title: "Mfuko wa Oda", total: "Jumla", order_wa: "Agiza WhatsApp", empty: "Hujachagua samani yoyote bado.", add: "+ Weka Mfukoni",
+        wa_hi: "Habari Super Furniture Tz! Nahitaji maelezo na bei za samani."
+      }
+    };
+
+    let lang = "en", view = "home", cat = "All", bag = [], bgIdx = 0;
+
+    setInterval(() => {
+      const layers = document.querySelectorAll(".sf-bg-layer");
+      if (!layers.length) return;
+      layers[bgIdx].classList.remove("active");
+      bgIdx = (bgIdx + 1) % layers.length;
+      layers[bgIdx].classList.add("active");
+    }, 5200);
+
+    window.addEventListener("scroll", () => {
+      const d = document.documentElement;
+      const pct = (d.scrollTop / (d.scrollHeight - d.clientHeight || 1)) * 100;
+      document.getElementById("sf-progress").style.width = `${pct}%`;
+      const y = Math.round(d.scrollTop * 0.24);
+      const x = Math.cos(d.scrollTop * 0.002) * 16;
+      document.querySelectorAll(".sf-bg-layer").forEach(l => {
+        l.style.setProperty("--sf-y", `${-y}px`);
+        l.style.transform = `translate3d(${x.toFixed(1)}px, ${-y}px, 0) scale(1.1)`;
+      });
+    });
+
+    window.addEventListener("load", () => {
+      document.getElementById("sf-year").textContent = new Date().getFullYear();
+      if (SF_CONFIG.logoUrl) document.getElementById("sf-logo").innerHTML = `<img src="${SF_CONFIG.logoUrl}" class="w-9 h-9 rounded-full object-cover"/>`;
+      ["sd-tt","sh-tt","sc-tt","sf-tt"].forEach(id => { const el=document.getElementById(id); if(el) el.href=SF_CONFIG.socials.tiktok; });
+      ["sd-ig","sh-ig","sc-ig","sf-ig"].forEach(id => { const el=document.getElementById(id); if(el) el.href=SF_CONFIG.socials.instagram; });
+      ["sd-x","sh-x","sc-x","sf-x"].forEach(id => { const el=document.getElementById(id); if(el) el.href=SF_CONFIG.socials.x; });
+
+      setTimeout(() => document.getElementById("sf-preloader").classList.add("hide"), 2400);
+      applySf(); renderGallery(); renderReviews(); observeSf();
+    });
+
+    function observeSf() {
+      const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("show"); io.unobserve(e.target); } }), { threshold: 0.12 });
+      document.querySelectorAll(".sf-reveal").forEach(el => io.observe(el));
+    }
+
+    function goSf(next) {
+      if (next === view) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      const c = document.getElementById("sf-curtain");
+      c.classList.add("open");
+      setTimeout(() => {
+        document.querySelectorAll(".sf-view").forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + next)?.classList.add("active");
+        view = next;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        c.classList.remove("open");
+        setTimeout(observeSf, 120);
+      }, 460);
+    }
+
+    const menuDrawer = document.getElementById("sf-menu-drawer"), menuOv = document.getElementById("sf-menu-ov");
+    function closeSfMenu() { menuDrawer.classList.add("translate-x-full"); menuOv.classList.add("hidden"); }
+    document.getElementById("sf-menu-open").addEventListener("click", () => { menuOv.classList.remove("hidden"); menuDrawer.classList.remove("translate-x-full"); });
+    document.getElementById("sf-menu-close").addEventListener("click", closeSfMenu);
+    menuOv.addEventListener("click", closeSfMenu);
+
+    function applySf() {
+      document.documentElement.lang = lang;
+      document.getElementById("sf-lang").textContent = lang.toUpperCase();
+      document.querySelectorAll("[data-sf]").forEach(el => { const k = el.getAttribute("data-sf"); if (SL[lang][k]) el.textContent = SL[lang][k]; });
+      renderFilters(); renderCatalog(); renderBag();
+    }
+    function toggleSfLang() { lang = lang === "en" ? "sw" : "en"; applySf(); sfToast(lang === "sw" ? "Kiswahili" : "English"); }
+    function toggleSfTheme() { document.documentElement.classList.toggle("dark"); }
+    document.getElementById("sf-lang").addEventListener("click", toggleSfLang);
+    document.getElementById("sf-theme").addEventListener("click", toggleSfTheme);
+
+    function renderFilters() {
+      const cats = ["All", "Sofas", "Dining", "Beds", "Office"];
+      document.getElementById("sf-filters").innerHTML = cats.map(c =>
+        `<button type="button" onclick="setSfCat('${c}')" class="sf-btn px-4 py-2 rounded-xl text-xs font-extrabold border ${cat===c ? 'bg-gold-500 text-royal-950 border-gold-400' : 'sf-panel'}">${c}</button>`
+      ).join("");
+    }
+    function setSfCat(c) { cat = c; renderFilters(); renderCatalog(); }
+
+    function renderCatalog() {
+      const list = ITEMS.filter(x => cat === "All" || x.cat === cat);
+      document.getElementById("sf-grid").innerHTML = list.map(item => `
+        <article class="sf-card sf-panel rounded-3xl flex flex-col">
+          <div class="relative aspect-[4/3] overflow-hidden bg-royal-950">
+            <img src="${item.img}" alt="${item.name[lang]}" loading="lazy" class="w-full h-full object-cover"/>
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-royal-950/85 text-gold-300 border border-gold-400/50 text-[10px] font-extrabold uppercase">${item.cat}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base">${item.name[lang]}</h3>
+              <p class="font-extrabold text-gold-500 dark:text-gold-300 mt-1">${SF_CONFIG.currency} ${item.price.toLocaleString()}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="addSfBag(${item.id})" class="sf-btn flex-1 py-2.5 rounded-xl bg-royal-600 text-white border border-gold-400/40 font-extrabold text-xs">${SL[lang].add}</button>
+              <button type="button" onclick="waSf('Habari Super Furniture Tz! ${item.name.en}')" class="sf-btn soc-wa px-4 font-extrabold text-xs">WA</button>
+            </div>
+          </div>
+        </article>`).join("");
+    }
+
+    function renderGallery() {
+      document.getElementById("sf-gallery-grid").innerHTML = SF_GALLERY.map(g => `
+        <div class="sf-card relative h-80 rounded-3xl border-2 border-gold-400/50 cursor-pointer" onclick="waSf('Habari Super Furniture Tz! ${g.title}')">
+          <img src="${g.img}" alt="${g.title}" loading="lazy" class="w-full h-full object-cover"/>
+          <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-royal-950/95 to-transparent text-white">
+            <p class="font-display font-bold text-base text-gold-300">${g.title}</p>
+          </div>
+        </div>`).join("");
+    }
+
+    function renderReviews() {
+      document.getElementById("sf-test-grid").innerHTML = SF_REVIEWS.map(r => `
+        <div class="sf-card sf-panel rounded-3xl flex flex-col">
+          <img src="${r.img}" alt="${r.name}" loading="lazy" class="w-full h-48 object-cover"/>
+          <div class="p-6 space-y-2">
+            <p class="text-gold-400 text-sm">★★★★★</p>
+            <p class="text-sm opacity-90">"${r.quote}"</p>
+            <p class="font-display font-bold text-xs text-cyanx-400">— ${r.name}</p>
+          </div>
+        </div>`).join("");
+    }
+
+    function addSfBag(id) {
+      const item = ITEMS.find(x => x.id === id), ex = bag.find(x => x.id === id);
+      if (ex) ex.qty++; else bag.push({ ...item, qty: 1 });
+      renderBag(); sfToast(`🛋 ${item.name[lang]}`);
+    }
+    function chSfQty(id, d) {
+      const it = bag.find(x => x.id === id); if (!it) return;
+      it.qty += d; if (it.qty <= 0) bag = bag.filter(x => x.id !== id);
+      renderBag();
+    }
+    function renderBag() {
+      document.getElementById("sf-bag-count").textContent = bag.reduce((s, x) => s + x.qty, 0);
+      document.getElementById("sf-bag-total").textContent = `${SF_CONFIG.currency} ${bag.reduce((s, x) => s + x.price * x.qty, 0).toLocaleString()}`;
+      const el = document.getElementById("sf-bag-list");
+      if (!bag.length) { el.innerHTML = `<p class="text-center py-10 opacity-70 text-sm">${SL[lang].empty}</p>`; return; }
+      el.innerHTML = bag.map(i => `
+        <div class="sf-panel rounded-2xl p-3 flex gap-3 items-center">
+          <img src="${i.img}" class="w-16 h-16 object-cover rounded-xl"/>
+          <div class="flex-1 min-w-0">
+            <p class="font-display font-bold text-xs truncate">${i.name[lang]}</p>
+            <p class="text-xs font-extrabold text-gold-400">${SF_CONFIG.currency} ${i.price.toLocaleString()}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <button type="button" onclick="chSfQty(${i.id},-1)" class="w-6 h-6 rounded-lg border border-gold-400 text-xs font-bold">−</button>
+              <span class="text-xs font-bold">${i.qty}</span>
+              <button type="button" onclick="chSfQty(${i.id},1)" class="w-6 h-6 rounded-lg bg-gold-500 text-royal-950 text-xs font-bold">+</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+    const bagDrawer = document.getElementById("sf-bag-drawer"), bagOv = document.getElementById("sf-bag-ov");
+    document.getElementById("sf-bag-btn").addEventListener("click", () => { bagOv.classList.remove("hidden"); bagDrawer.classList.remove("translate-x-full"); });
+    document.getElementById("sf-bag-close").addEventListener("click", () => { bagOv.classList.add("hidden"); bagDrawer.classList.add("translate-x-full"); });
+    bagOv.addEventListener("click", () => { bagOv.classList.add("hidden"); bagDrawer.classList.add("translate-x-full"); });
+    document.getElementById("sf-bag-wa").addEventListener("click", () => {
+      if (!bag.length) return sfToast(SL[lang].empty);
+      const lines = bag.map(i => `• ${i.name[lang]} x${i.qty} = ${SF_CONFIG.currency} ${(i.price*i.qty).toLocaleString()}`).join("\n");
+      waSf(`Habari ${SF_CONFIG.name}!\n\n${lines}`);
+    });
+
+    function waSf(msg) { window.open(`https://wa.me/${SF_CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); }
+    function sfToast(msg) {
+      const t = document.getElementById("sf-toast");
+      t.textContent = msg; t.classList.remove("opacity-0","translate-y-4"); t.classList.add("opacity-100","translate-y-0");
+      clearTimeout(window.__sft); window.__sft = setTimeout(() => { t.classList.add("opacity-0","translate-y-4"); t.classList.remove("opacity-100","translate-y-0"); }, 2100);
+    }
+  </script>
+</body>
+</html>
